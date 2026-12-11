@@ -40,6 +40,29 @@ button{touch-action:manipulation}
   font-size: 11px;
   text-align: right;
 }
+/* LOL 3.2 - Schermo più grande su smartphone */
+@media (orientation: landscape) and (max-height: 550px) and (pointer: coarse) {
+  .shell {
+    width: 100vw;
+    max-width: 100vw;
+    height: calc(100dvh - 42px);
+    max-height: calc(100dvh - 42px);
+    aspect-ratio: auto;
+    flex: 1 1 auto;
+  }
+
+  #game {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 390px) and (pointer: coarse) {
+  .shell {
+    height: calc(100dvh - 36px);
+    max-height: calc(100dvh - 36px);
+  }
+}
 @media (hover:none) and (pointer:coarse){
   .btn,.metric:is(button){min-height:39px}
   #nickname{font-size:16px}
