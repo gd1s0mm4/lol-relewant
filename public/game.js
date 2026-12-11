@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),clamp=(x,
 const imgs={};function img(src){let x=new Image();x.src='assets/'+src;return x}
 for(const id of ['giorgia','gabriele','gabrieleg','federicab','giuseppe','alessia','federicar','simone']){imgs[id]={};for(const pose of ['neutral','smile','giggle','laugh'])imgs[id][pose]=img(id+'_'+pose+'.png')}
 const cover=img('copertina.png');
-const ids=[['giorgia','GiGi'],['gabriele','GDS'],['gabrieleg','Gioia'],['federicab','Fedi'],['giuseppe','Giusss'],['alessia','Ale'],['federicar','Chicca'],['simone','Zasi']];
+const ids=[['giorgia','Giorgia'],['gabriele','Gabriele'],['gabrieleg','Gabriele G.'],['federicab','Federica B.'],['giuseppe','Giuseppe'],['alessia','Alessia'],['federicar','Federica R.'],['simone','Simone']];
 // Eight fixed hiding places; a new free location is chosen on every appearance.
 const slots=[
  {x:126,y:352,side:1,thing:'desk'}, {x:355,y:352,side:-1,thing:'cabinet'},
@@ -121,8 +121,8 @@ function hud(){$('phase').textContent='🎯 '+difficulty().label;$('score').text
 function notice(s){$('toast').textContent=s;$('toast').classList.add('show');toastFor=1.35}
 function overlay(t,msg,btn,fn){$('title').textContent=t;$('message').textContent=msg;$('action').textContent=btn;$('action').onclick=fn;$('overlay').classList.remove('hidden');$('secondary').classList.add('hidden')}
 function reset(){for(const p of people){p.cards=0;p.active=false;p.kind='neutral';p.progress=0;p.stay=R(.3,1.9);p.duration=0;p.exit=0;p.eliminated=false;p.lastSlot=-1;p.slotIndex=-1}}
-function start(){mode='one';paused=false;time=GAME_LENGTH;points=0;errors=0;now=0;flash=[];reset();$('overlay').classList.add('hidden');hud();$('instructions').textContent='Ambiente fermo, fino a tre comparse simultanee. Clicca SOLO chi ride davvero. 🟨 Giallo, 🟥 Rosso. Massimo 6 errori. Ogni errore costa 6 secondi: le comparse accelerano nel tempo!'}
-function end(win,info){mode='end';paused=false;hud();bleep(win?900:210,.3);overlay(win?'🏆 VITTORIA!':'⏱ PARTITA FINITA',info+' · Punti: '+points,'▶ GIOCA ANCORA',start)}
+async function start(){if(!await window.LOLLeaderboard.begin())return;mode='one';paused=false;time=GAME_LENGTH;points=0;errors=0;now=0;flash=[];reset();$('overlay').classList.add('hidden');hud();$('instructions').textContent='Ambiente fermo, fino a tre comparse simultanee. Clicca SOLO chi ride davvero. 🟨 Giallo, 🟥 Rosso. Massimo 6 errori. Ogni errore costa 6 secondi: le comparse accelerano nel tempo!'}
+function end(win,info){window.LOLLeaderboard.finish({score:points,mistakes:errors,remaining:Math.max(0,time),victory:win,cards:people.map(p=>p.cards)});mode='end';paused=false;hud();bleep(win?900:210,.3);overlay(win?'🏆 VITTORIA!':'⏱ PARTITA FINITA',info+' · Punti: '+points,'▶ GIOCA ANCORA',start)}
 // Reserve the complete emerge/retreat corridor, including the name plaque.
 // Two colleagues may use different furniture but still overlap on screen;
 // therefore checking only occupied slot indices is not enough.
@@ -225,5 +225,5 @@ function shoot(x,y){if(paused)return;
 function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();shoot((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*540/r.height)});
 $('pause').onclick=()=>{if(mode!=='one')return;paused=!paused;hud()};$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 Suono':'🔇 Muto'};window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'||e.key==='Escape')$('pause').click()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='one'){paused=true;hud()}});
-overlay('LOL – OFFICE EDITION 0.1','L’ufficio resta fermo. I colleghi cambiano nascondiglio a ogni comparsa: alcuni ridono, altri sorridono o restano seri. Le comparse accelerano durante la partita e ogni errore toglie 6 secondi. Clicca soltanto chi ride!','▶ INIZIA',start);hud();requestAnimationFrame(loop);
+overlay('LOL – OFFICE EDITION 3.0','L’ufficio resta fermo. I colleghi cambiano nascondiglio a ogni comparsa: alcuni ridono, altri sorridono o restano seri. Le comparse accelerano durante la partita e ogni errore toglie 6 secondi. Clicca soltanto chi ride!','▶ INIZIA',start);hud();requestAnimationFrame(loop);
 })();
