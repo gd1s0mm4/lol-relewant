@@ -33,10 +33,23 @@ export function validateResult(data,payload){
   if(Date.now()-payload.issued<3500)throw new Error('Partita troppo breve');
   return {name:payload.nickname,score,mistakes,remaining:Math.round(remaining*10)/10,victory,playedAt:new Date().toISOString()};
 }
-export function rankings(records,period='all'){
-  const start=Date.now()-7*24*60*60*1000;
-  const eligible=records.filter(r=>period!=='week'||new Date(r.playedAt).getTime()>=start);
-  const best=new Map();
-  for(const r of eligible){const key=r.name.toLocaleLowerCase('it-IT');const old=best.get(key);if(!old||r.score>old.score||(r.score===old.score&&r.remaining>old.remaining))best.set(key,r)}
-  return [...best.values()].sort((a,b)=>b.score-a.score||b.remaining-a.remaining||a.playedAt.localeCompare(b.playedAt)).slice(0,20).map((r,i)=>({...r,rank:i+1}));
+export function rankings(records, period = 'all') {
+  const start = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const eligible = records.filter(r =>
+    period !== 'week' ||
+    new Date(r.playedAt).getTime() >= start
+  );
+
+  return eligible
+    .sort((a, b) =>
+      b.score - a.score ||
+      b.remaining - a.remaining ||
+      a.playedAt.localeCompare(b.playedAt)
+    )
+    .slice(0, 20)
+    .map((r, i) => ({
+      ...r,
+      rank: i + 1
+    }));
 }
